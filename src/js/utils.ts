@@ -360,7 +360,12 @@ export const deleteUseLessObjectKey = (obj: any) => {
 export const replaceKeyFromValue = (str: string, obj: Record<string, any>) => {
   let res = str;
   Object.keys(obj).forEach((v) => {
-    res = res.replace(new RegExp(`{${v}}`, 'ig'), obj[v]);
+    const pattern = `{${v}}`.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const value = obj[v];
+    res = res.replace(
+      new RegExp(pattern, 'ig'),
+      typeof value === 'function' ? value : () => String(value)
+    );
   });
   return res;
 };
